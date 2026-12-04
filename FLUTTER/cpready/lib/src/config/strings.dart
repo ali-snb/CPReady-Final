@@ -73,7 +73,7 @@ class AppStrings {
   static const String homeConnectingTitle = 'CONNECT DEVICE';
   static const String homeConnectingInstruction =
       'Turn on your CPReady device and keep it nearby.';
-  static const String homeScanning = 'Scanning';
+  static const String homeScanning = 'Searching for device';
   static const String homeConnected = 'Connected!';
 
   /// Device card — connected: opens the manikin depth calibration flow.
@@ -148,7 +148,7 @@ class AppStrings {
   static const String historyInterruptedLabel = 'Interrupted';
 
   /// History tab — a session id that no longer exists.
-  static const String historyMissing = 'That session is no longer available.';
+  static const String historyMissing = 'This session is no longer available.';
 
   // -----------------------------------------------------------------------
   // Guide screen
@@ -169,7 +169,7 @@ class AppStrings {
   static const String setupNameHint = 'Trainee name*';
 
   /// Small black helper line under the field.
-  static const String setupHelper = 'Input a name to use';
+  static const String setupHelper = 'Enter the trainee’s name.';
 
   static const String setupContinue = 'Continue';
 
@@ -213,23 +213,22 @@ class AppStrings {
   static const String setupDurationTitle = 'Session duration';
 
   static const String setupDurationHelper =
-      'The session will end automatically at this time. Choose unlimited '
-      'for manual stop only.';
+      'Choose how long to practice or select Unlimited to end the session yourself.';
 
   static const String setupDuration30s = '30 seconds';
   static const String setupDuration60s = '1 minute';
   static const String setupDuration120s = '2 minutes';
-  static const String setupDurationUnlimited = 'Unlimited (manual stop)';
+  static const String setupDurationUnlimited = 'Unlimited';
 
   // -----------------------------------------------------------------------
   // Practice setup — metronome tempo
   // -----------------------------------------------------------------------
 
   /// Section label above the tempo presets.
-  static const String setupMetronomeTitle = 'Metronome tempo';
+  static const String setupMetronomeTitle = 'Metronome speed';
 
   static const String setupMetronomeHelper =
-      'Pace cue played while compressions are active.';
+      'A steady beat to guide your compression rate.';
 
   /// One tempo preset, e.g. "110 BPM".
   static String setupMetronomeBpm(int bpm) => '$bpm BPM';
@@ -386,16 +385,16 @@ class AppStrings {
   static const String calibrationTitle = 'Calibration';
   static const String calibrationWaiting = 'Starting calibration…';
   static const String calibrationCalibrating = 'Calibrating…';
-  static const String calibrationReady = 'Baseline ready.';
-  static const String calibrationError = 'Calibration problem.';
+  static const String calibrationReady = 'Device ready';
+  static const String calibrationError = 'Calibration unsuccessful';
   static const String calibrationNotReady =
-      'Keep hands still and release downward pressure.';
+      'Keep your hands still without pressing down on the pad.';
   static const String calibrationTimeout =
-      'Calibration timed out. Keep hands still and try again.';
+      'Calibration took too long. Keep your hands still without pressing down and try again.';
   static const String calibrationRejected =
-      'The device could not calibrate. Keep hands still and release downward pressure.';
+      'Calibration failed. Avoid applying pressure to the pad and try again.';
   static const String calibrationStartFailed =
-      'Could not start calibration. Check the device and try again.';
+      'Could not start calibration. Check the device connection and try again.';
   static const String calibrationRetry = 'Retry Calibration';
   static const String calibrationBeginSession = 'Begin Session';
 
@@ -404,23 +403,23 @@ class AppStrings {
 
   // Specific diagnostic error strings matching firmware reason codes
   static const String calibrationErrorUnstable =
-      'Excessive movement detected during baseline zeroing. Keep the vest completely still on the manikin and retry.';
+      'Movement detected. Keep your hands steady without leaning on the pad, then try again.';
   static const String calibrationErrorLowSamples =
-      'Insufficient sensor samples received during calibration. Ensure the device is powered and retry.';
+      'Not enough readings were collected. Check the device connection and try again.';
   static const String calibrationErrorGravity =
-      'Sensor readings out of expected range. Verify the vest is flat on the chest.';
+      'Unexpected sensor readings. Make sure the compression pad lies flat on the manikin’s chest, then try again.';
   static const String calibrationErrorAlignment =
-      'Sensors misaligned. Ensure the vest is positioned correctly on the manikin.';
+      'Check the position of the compression pad on the manikin’s chest, then try again.';
   static const String calibrationErrorBusy =
       'Device is busy with another session or calibration. Please wait or restart the session.';
   static const String calibrationErrorNoTrialData =
       'At least 3 compressions are required during the 15 s trial before target depth calibration can be saved.';
   static const String calibrationErrorI2cFault =
-      'Hardware sensor communication error. Please power cycle the CPReady vest.';
+      'Turn your CPReady device off and back on, then try again.';
   static const String calibrationErrorDisconnected =
-      'Device disconnected. Please reconnect your CPReady device and retry.';
+      'Device disconnected. Reconnect and try again.';
   static const String commandWriteTimeout =
-      'Device communication timed out. Please check device proximity and retry.';
+      'The device did not respond in time. Keep it nearby and try again.';
 
   // -----------------------------------------------------------------------
   // Manikin depth calibration (separate from the baseline Calibration step)
@@ -518,7 +517,7 @@ class AppStrings {
 
   /// Shown under the timer until the trainee's first compression.
   static const String liveWaitingForCompression =
-      'Waiting for the first compression — the session starts automatically.';
+      'Waiting for first compression…';
   static const String liveRateLabel = 'Rate';
   static const String liveRecoilLabel = 'Recoil';
   static const String liveDepthLabel = 'Depth';
@@ -543,8 +542,8 @@ class AppStrings {
   static const String liveHoldEndSession = 'Hold to End Session';
 
   /// Accessibility labels for the voice-cue toggle in the live header.
-  static const String liveMuteCues = 'Mute voice cues';
-  static const String liveUnmuteCues = 'Unmute voice cues';
+  static const String liveMuteCues = 'Mute voice feedback';
+  static const String liveUnmuteCues = 'Unmute voice feedback';
 
   /// Accessibility labels for the metronome toggle beside it.
   static const String liveMetronomeEnable = 'Turn metronome on';
@@ -552,8 +551,7 @@ class AppStrings {
 
   /// Shown after consecutive packets report unsteady cadence.
   static const String liveCadenceWarning =
-      'Rhythm unsteady — realtime readings may be inaccurate. '
-      'Accuracy is maintained once session is finalized.';
+      'Uneven compression rhythm may affect live readings. Maintain a steady pace.';
 
   /// Capsule marking a session running the relaxed bench profile.
   static const String liveBenchBadge = 'BENCH MODE';
@@ -561,8 +559,7 @@ class AppStrings {
   /// Shown when START is rejected or the first telemetry packet never arrives.
   static const String liveStartFailedTitle = 'Session did not start';
   static const String liveStartFailedBody =
-      'The device did not start sending live readings. Reconnect, recalibrate, '
-      'and try again.';
+      'No readings received from the device. Reconnect, recalibrate, and try again.';
   static const String liveStartFailedAction = 'Recalibrate';
 
   // -----------------------------------------------------------------------
@@ -573,26 +570,25 @@ class AppStrings {
   static const String sessionSaved = 'Session Saved';
 
   /// Status shown when the session ended before a FINAL_SUMMARY arrived.
-  static const String sessionInterrupted = 'Session Interrupted (disconnected)';
+  static const String sessionInterrupted = 'Session Interrupted';
   static const String sessionInterruptedDetail =
-      'BLE link was lost before a final summary arrived — this session was not saved.';
+      'The device disconnected before the results were received. This session was not saved.';
 
   /// Status shown when STOP completed but the device never returned a summary,
   /// or when the summary is not usable (for example, zero compressions).
   static const String sessionResultsUnavailable = 'Results Unavailable';
   static const String sessionResultsUnavailableDetail =
-      'The device did not return a final summary, so this session was not saved.';
+      'Results could not be received from the device. This session was not saved.';
 
   /// Status shown when the vest reported a sensor failure mid-session.
   static const String sessionSensorFault = 'Sensor Problem';
   static const String sessionSensorFaultDetail =
-      'A vest sensor stopped responding, so this session was not saved. '
-      'Check the sensor cables, then recalibrate and try again.';
+      'A sensor stopped responding. This session was not saved. Check the sensor connections, then recalibrate and try again.';
 
   /// Button that re-sends GET_RESULTS from the unavailable-results screen.
-  static const String sessionRetryRetrieval = 'Retry Retrieval';
+  static const String sessionRetryRetrieval = 'Retry';
   static const String sessionRetrievalFailed =
-      'The device still did not return a summary.';
+      'Results are still unavailable.';
 
   // Raw telemetry status on the result screen.
   static const String telemetrySavedLocal = 'Raw sensor data saved locally';
@@ -616,7 +612,7 @@ class AppStrings {
   /// Labels for the summary metric rows.
   static const String sessionRecoil = 'Average Recoil';
   static const String sessionRate = 'Average Rate';
-  static const String sessionDepth = 'Mean Depth';
+  static const String sessionDepth = 'Average Depth';
   static const String sessionCcf = 'CCF';
   static const String sessionCompressions = 'Compressions';
   static const String sessionCompressionTime = 'Compression Time';
@@ -630,7 +626,7 @@ class AppStrings {
   // -----------------------------------------------------------------------
 
   static const String statusDisconnected = 'Disconnected';
-  static const String statusScanning = 'Scanning…';
+  static const String statusScanning = 'Searching for device…';
   static const String statusConnecting = 'Connecting…';
   static const String statusConnected = 'Connected';
   static const String statusErrorPrefix = 'Error: ';
@@ -640,7 +636,7 @@ class AppStrings {
   // -----------------------------------------------------------------------
 
   /// Connect was tapped while the phone's Bluetooth is switched off.
-  static const String bleErrorOff = 'Bluetooth is off';
+  static const String bleErrorOff = 'Bluetooth is off. Turn it on to connect.';
 
   /// Bluetooth is off and Android would not show its turn-on prompt.
   static const String bleErrorTurnOnFailed = 'Turn on Bluetooth to connect';

@@ -1269,14 +1269,6 @@ class _LivePracticeScreenState extends State<LivePracticeScreen> {
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: <Widget>[
-                                            const Icon(
-                                              Icons.pan_tool_alt_rounded,
-                                              size: 36,
-                                              color: Colors.white,
-                                            ),
-
-                                            const SizedBox(height: 14),
-
                                             const Text(
                                               'Start When Ready',
                                               textAlign: TextAlign.center,
@@ -1290,9 +1282,7 @@ class _LivePracticeScreenState extends State<LivePracticeScreen> {
                                             const SizedBox(height: 10),
 
                                             const Text(
-                                              'Begin chest compressions whenever '
-                                              "you're ready. The session timer "
-                                              'will start automatically.',
+                                              'The timer starts with your first compression.',
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 color: Color(0xFFE4F0FF),
