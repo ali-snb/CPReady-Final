@@ -3,12 +3,11 @@ import 'package:flutter/services.dart';
 
 import '../../config/config.dart';
 
-import 'about_cpready_screen.dart';
 import 'understanding_feedback_screen.dart';
 import 'how_to_use_screen.dart';
 
 // ---------------------------------------------------------------------------
-// Help & Information
+// Help & Support
 // ---------------------------------------------------------------------------
 
 class HelpScreen extends StatelessWidget {
@@ -33,7 +32,7 @@ class HelpScreen extends StatelessWidget {
           children: [
             // HEADER
             _HelpHeader(
-              title: 'Help & Information',
+              title: 'Help & Support',
               onBack: () => Navigator.of(context).pop(),
             ),
 
@@ -68,20 +67,6 @@ class HelpScreen extends StatelessWidget {
               },
             ),
 
-            const SizedBox(height: 16),
-
-            // ABOUT CPREADY
-            _HelpOption(
-              icon: Icons.info_outline,
-              title: 'About CPReady',
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AboutCPReadyScreen(),
-                  ),
-                );
-              },
-            ),
           ],
         ),
       ),

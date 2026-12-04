@@ -121,6 +121,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
 
   void _continue() {
     if (!_valid) return;
+    FocusScope.of(context).unfocus();
     final controller = AppScope.of(context);
     controller.telemetryEnabled = _telemetryEnabled;
     controller.telemetryParticipantCode = _participantCode.text.trim();
@@ -385,122 +386,126 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                 value: _metronomeTempoBpm,
                 onChanged: _selectMetronomeTempo,
               ),
-              SizedBox(height: AppSpacing.setupProfileTopGap),
-              Text(
-                AppStrings.setupTrainingMode,
-                style: AppTypography.style(
-                  size: AppTypography.setupProfileLabelSize,
-                  weight: FontWeight.bold,
-                  color: AppColors.flowHeadingText,
-                ),
-              ),
-              SizedBox(height: AppSpacing.setupProfileTitleGap),
-              IgnorePointer(
-                ignoring: _profileSaving,
-                child: ProfileSelector(
-                  profile: _profile,
-                  onChanged: _selectProfile,
-                ),
-              ),
-              if (_profileResetNotice) ...<Widget>[
-                SizedBox(height: AppSpacing.flowHelperGap),
+              if (AppFeatures.enableTrainingModeSelector) ...<Widget>[
+                SizedBox(height: AppSpacing.setupProfileTopGap),
                 Text(
-                  AppStrings.profileSwitchResetNotice,
+                  AppStrings.setupTrainingMode,
                   style: AppTypography.style(
-                    size: AppTypography.flowHelperSize,
-                    weight: FontWeight.normal,
-                    color: AppColors.connected,
+                    size: AppTypography.setupProfileLabelSize,
+                    weight: FontWeight.bold,
+                    color: AppColors.flowHeadingText,
                   ),
                 ),
-              ],
-              if (_profileFailed) ...<Widget>[
-                SizedBox(height: AppSpacing.flowHelperGap),
-                Text(
-                  AppStrings.setupProfileSendFailed,
-                  style: AppTypography.style(
-                    size: AppTypography.flowHelperSize,
-                    weight: FontWeight.normal,
-                    color: AppColors.statusError,
+                SizedBox(height: AppSpacing.setupProfileTitleGap),
+                IgnorePointer(
+                  ignoring: _profileSaving,
+                  child: ProfileSelector(
+                    profile: _profile,
+                    onChanged: _selectProfile,
                   ),
                 ),
-              ],
-              SizedBox(height: AppSpacing.setupProfileTopGap),
-              Text(
-                AppStrings.setupTelemetryTitle,
-                style: AppTypography.style(
-                  size: AppTypography.setupProfileLabelSize,
-                  weight: FontWeight.bold,
-                  color: AppColors.flowHeadingText,
-                ),
-              ),
-              SizedBox(height: AppSpacing.flowHelperGap),
-              Text(
-                AppStrings.setupTelemetryBody,
-                style: AppTypography.style(
-                  size: AppTypography.flowHelperSize,
-                  weight: FontWeight.normal,
-                  color: AppColors.flowHelperText,
-                ),
-              ),
-              SizedBox(height: AppSpacing.flowHelperGap),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      AppStrings.setupTelemetryToggle,
-                      style: AppTypography.style(
-                        size: AppTypography.flowFieldTextSize,
-                        weight: FontWeight.w600,
-                        color: AppColors.flowHeadingText,
-                      ),
+                if (_profileResetNotice) ...<Widget>[
+                  SizedBox(height: AppSpacing.flowHelperGap),
+                  Text(
+                    AppStrings.profileSwitchResetNotice,
+                    style: AppTypography.style(
+                      size: AppTypography.flowHelperSize,
+                      weight: FontWeight.normal,
+                      color: AppColors.connected,
                     ),
                   ),
-                  Switch(
-                    value: _telemetryEnabled && telemetrySupported,
-                    onChanged: telemetrySupported ? _setTelemetryEnabled : null,
+                ],
+                if (_profileFailed) ...<Widget>[
+                  SizedBox(height: AppSpacing.flowHelperGap),
+                  Text(
+                    AppStrings.setupProfileSendFailed,
+                    style: AppTypography.style(
+                      size: AppTypography.flowHelperSize,
+                      weight: FontWeight.normal,
+                      color: AppColors.statusError,
+                    ),
                   ),
                 ],
-              ),
-              if (!telemetrySupported) ...<Widget>[
-                Text(
-                  AppStrings.setupTelemetryUnsupported,
-                  style: AppTypography.style(
-                    size: AppTypography.flowHelperSize,
-                    weight: FontWeight.normal,
-                    color: AppColors.flowHelperText,
-                  ),
-                ),
               ],
-              if (_telemetryEnabled && telemetrySupported) ...<Widget>[
-                SizedBox(height: AppSpacing.flowHelperGap),
-                _telemetryField(
-                  controller: _participantCode,
-                  label: AppStrings.setupParticipantCodeLabel,
-                  hint: AppStrings.setupParticipantCodeHint,
-                  onChanged: (_) => setState(() {}),
-                  capitalization: TextCapitalization.characters,
-                ),
-                SizedBox(height: AppSpacing.flowHelperGap),
-                _telemetryField(
-                  controller: _experiment,
-                  label: AppStrings.setupExperimentLabel,
-                  hint: AppStrings.setupExperimentHint,
-                ),
-                SizedBox(height: AppSpacing.flowHelperGap),
-                _telemetryField(
-                  controller: _notes,
-                  label: AppStrings.setupNotesLabel,
-                  hint: AppStrings.setupNotesHint,
+              if (AppFeatures.enableTelemetryControls) ...<Widget>[
+                SizedBox(height: AppSpacing.setupProfileTopGap),
+                Text(
+                  AppStrings.setupTelemetryTitle,
+                  style: AppTypography.style(
+                    size: AppTypography.setupProfileLabelSize,
+                    weight: FontWeight.bold,
+                    color: AppColors.flowHeadingText,
+                  ),
                 ),
                 SizedBox(height: AppSpacing.flowHelperGap),
                 Text(
-                  AppStrings.setupTelemetryCodeHelper,
+                  AppStrings.setupTelemetryBody,
                   style: AppTypography.style(
                     size: AppTypography.flowHelperSize,
                     weight: FontWeight.normal,
                     color: AppColors.flowHelperText,
                   ),
                 ),
+                SizedBox(height: AppSpacing.flowHelperGap),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        AppStrings.setupTelemetryToggle,
+                        style: AppTypography.style(
+                          size: AppTypography.flowFieldTextSize,
+                          weight: FontWeight.w600,
+                          color: AppColors.flowHeadingText,
+                        ),
+                      ),
+                    ),
+                    Switch(
+                      value: _telemetryEnabled && telemetrySupported,
+                      onChanged: telemetrySupported ? _setTelemetryEnabled : null,
+                    ),
+                  ],
+                ),
+                if (!telemetrySupported) ...<Widget>[
+                  Text(
+                    AppStrings.setupTelemetryUnsupported,
+                    style: AppTypography.style(
+                      size: AppTypography.flowHelperSize,
+                      weight: FontWeight.normal,
+                      color: AppColors.flowHelperText,
+                    ),
+                  ),
+                ],
+                if (_telemetryEnabled && telemetrySupported) ...<Widget>[
+                  SizedBox(height: AppSpacing.flowHelperGap),
+                  _telemetryField(
+                    controller: _participantCode,
+                    label: AppStrings.setupParticipantCodeLabel,
+                    hint: AppStrings.setupParticipantCodeHint,
+                    onChanged: (_) => setState(() {}),
+                    capitalization: TextCapitalization.characters,
+                  ),
+                  SizedBox(height: AppSpacing.flowHelperGap),
+                  _telemetryField(
+                    controller: _experiment,
+                    label: AppStrings.setupExperimentLabel,
+                    hint: AppStrings.setupExperimentHint,
+                  ),
+                  SizedBox(height: AppSpacing.flowHelperGap),
+                  _telemetryField(
+                    controller: _notes,
+                    label: AppStrings.setupNotesLabel,
+                    hint: AppStrings.setupNotesHint,
+                  ),
+                  SizedBox(height: AppSpacing.flowHelperGap),
+                  Text(
+                    AppStrings.setupTelemetryCodeHelper,
+                    style: AppTypography.style(
+                      size: AppTypography.flowHelperSize,
+                      weight: FontWeight.normal,
+                      color: AppColors.flowHelperText,
+                    ),
+                  ),
+                ],
               ],
             ],
           ),

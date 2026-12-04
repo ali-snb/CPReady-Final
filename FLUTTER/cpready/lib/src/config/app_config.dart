@@ -50,11 +50,30 @@ class AppFeatures {
   static const bool requireHoldToEnd = true;
   static const bool showSplash = true;
 
+  /// Controls the visibility of developer-only features.
+  ///
+  /// Set to true to restore developer controls for testing,
+  /// calibration, and troubleshooting.
+  static const bool developerMode = false;
+
   /// Shows the Device Settings entry on the Home connected card.
   ///
   /// The screen remains usable against firmware without F-01 by falling back
   /// to locally saved values; this flag is the rollback switch from PLAN.md.
-  static const bool enableDeviceSettings = true;
+  static const bool enableDeviceSettings = developerMode;
+
+  /// Shows the manual Manikin Calibration entry.
+  static const bool enableManikinCalibration = developerMode;
+
+  /// Shows the Manikin/Bench training mode selector.
+  static const bool enableTrainingModeSelector = developerMode;
+
+  /// Shows the Bench Mode indicator during live practice.
+  static const bool showBenchBadge = developerMode;
+
+  /// Shows optional research telemetry recording controls.
+  /// Does not disable internal raw-data processing or session refinement.
+  static const bool enableTelemetryControls = developerMode;
 }
 
 /// Aggregates identity, routes, and features.

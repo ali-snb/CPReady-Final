@@ -1,6 +1,6 @@
 /// Tab 1 — Home.
 ///
-/// Layout: header, welcome card, and device connection card.
+/// Layout: header, welcome card, device setup guide, and connection card.
 /// Responsive layout for different screen sizes.
 
 import 'dart:async';
@@ -14,6 +14,8 @@ import '../../core/ble/ble_controller.dart';
 import '../../core/ble/kinematic_profile.dart';
 import '../../core/settings/device_settings.dart';
 import '../../widgets/widgets.dart';
+import '../help/device_setup_screen.dart';
+
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -37,48 +39,36 @@ class HomeScreen extends StatelessWidget {
           Expanded(
             child: ContentBounds(
               child: LayoutBuilder(
-                builder: (
-                  BuildContext context,
-                  BoxConstraints constraints,
-                ) {
-                  final double availableHeight =
-                      constraints.maxHeight;
+                builder: (context, constraints) {
+                  final double verticalPadding = 16;
+                  final double minContentHeight =
+                      (constraints.maxHeight - 2 * verticalPadding)
+                          .clamp(0.0, double.infinity).toDouble();
 
-                  // Responsive spacing.
-                  final double topSpacing =
-                      (availableHeight * 0.04).clamp(16.0, 32.0);
-
-                  final double bottomSpacing =
-                      (availableHeight * 0.04).clamp(16.0, 28.0);
-
-                  final double sectionGap =
-                      (availableHeight * 0.035).clamp(16.0, 26.0);
-
-                  // The device card occupies a moderate portion
-                  // of the available height without being fixed.
-                  final double deviceCardMinHeight =
-                      availableHeight * 0.62;
+                  final double cardHeight = (minContentHeight - 32)
+                      .clamp(0.0, double.infinity).toDouble();
 
                   return SingleChildScrollView(
-                    padding: EdgeInsets.only(
-                      left: page,
-                      right: page,
-                      top: topSpacing,
-                      bottom: bottomSpacing,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: page,
+                      vertical: verticalPadding,
                     ),
-                    child: Column(
-                      children: <Widget>[
-                        const _WelcomeCard(),
-
-                        SizedBox(
-                          height: sectionGap,
-                        ),
-
-                        _DeviceCard(
-                          controller: controller,
-                          minHeight: deviceCardMinHeight,
-                        ),
-                      ],
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: minContentHeight),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          _WelcomeCard(minHeight: cardHeight * 0.26),
+                          const SizedBox(height: 16),
+                          _DeviceSetupShortcut(minHeight: cardHeight * 0.18),
+                          const SizedBox(height: 16),
+                          _DeviceCard(
+                            controller: controller,
+                            minHeight: cardHeight * 0.56,
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -96,7 +86,9 @@ class HomeScreen extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _WelcomeCard extends StatelessWidget {
-  const _WelcomeCard();
+  const _WelcomeCard({required this.minHeight});
+
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +121,9 @@ class _WelcomeCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       constraints: BoxConstraints(
-        minHeight: AppSizes.homeWelcomeCardMinHeight,
+        minHeight: minHeight > AppSizes.homeWelcomeCardMinHeight
+            ? minHeight
+            : AppSizes.homeWelcomeCardMinHeight,
       ),
       alignment: Alignment.centerLeft,
       padding: EdgeInsets.only(
@@ -191,6 +185,69 @@ class _WelcomeCard extends StatelessWidget {
   }
 }
 
+// Device preparation shortcut — available in every connection state.
+class _DeviceSetupShortcut extends StatelessWidget {
+  const _DeviceSetupShortcut({required this.minHeight});
+
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.homeCardRadius),
+        side: BorderSide(
+          color: AppColors.homeCardBorder,
+          width: AppSizes.homeCardBorderWidth,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const DeviceSetupScreen(),
+          ),
+        ),
+        child: Container(
+          constraints: BoxConstraints(minHeight: minHeight),
+          alignment: Alignment.center,
+          padding: EdgeInsets.all(AppSpacing.homeCardPadding),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text('Device Setup Guide',
+                      style: AppTypography.style(
+                        size: AppTypography.homeCardTitleSize,
+                        weight: FontWeight.bold,
+                        color: AppColors.homeCardText,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('Prepare the device before practice.',
+                      style: AppTypography.style(
+                        size: AppTypography.homeCardSubtitleSize,
+                        weight: FontWeight.normal,
+                        color: AppColors.homeCardText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded,
+                  color: AppColors.brandBlue),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Device connection card
 // ---------------------------------------------------------------------------
@@ -217,10 +274,7 @@ class _DeviceCard extends StatelessWidget {
 
         return Container(
           width: double.infinity,
-
-          constraints: BoxConstraints(
-            minHeight: minHeight,
-          ),
+          constraints: BoxConstraints(minHeight: minHeight),
 
           alignment: Alignment.center,
 
@@ -274,26 +328,14 @@ class _NotConnectedContent extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Padding(
-          padding: EdgeInsets.all(
-            AppSpacing.homeBluetoothImagePadding,
-          ),
-         child: Image(
-          image: AssetImage(
-            AppAssets.bluetoothUnconnected,
-          ),
-          width: AppSizes.homeBluetoothImageSize * 1.50,
-          height: AppSizes.homeBluetoothImageSize * 1.50,
-          fit: BoxFit.contain,
-        ),
-        ),
+        const _ConnectionIllustration(connected: false),
 
         SizedBox(
-          height: AppSpacing.item + 24,
+          height: AppSpacing.item,
         ),
 
         Text(
-          AppStrings.homeDeviceNoneTitle,
+          'No device connected',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             size: AppTypography.homeCardTitleSize,
@@ -307,7 +349,7 @@ class _NotConnectedContent extends StatelessWidget {
         ),
 
         Text(
-          AppStrings.homeDeviceNoneSubtitle,
+          'Turn on your CPReady device.',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             size: AppTypography.homeCardSubtitleSize,
@@ -320,7 +362,7 @@ class _NotConnectedContent extends StatelessWidget {
           height: AppSpacing.item,
         ),
 
-        _GradientButton(
+        FlatActionButton(
           label: AppStrings.homeDeviceConnect,
           onPressed: controller.connect,
         ),
@@ -346,92 +388,91 @@ class _ConnectingContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final subtitleStyle = AppTypography.style(
+      size: AppTypography.homeCardSubtitleSize,
+      weight: FontWeight.normal,
+      color: AppColors.homeCardText,
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          connected
-              ? 'DEVICE CONNECTED'
-              : 'CONNECTING DEVICE',
+          connected ? 'Device Connected' : 'Connecting Device',
           textAlign: TextAlign.center,
           style: AppTypography.style(
             size: AppTypography.homeConnectingTitleSize,
             weight: AppTypography.headingWeight,
-            color: AppColors.brandBlue,
+            color: connected ? AppColors.connected : AppColors.brandBlue,
           ),
         ),
-
+        const SizedBox(height: 20),
+        _ConnectionIllustration(connected: connected),
+        const SizedBox(height: 20),
         SizedBox(
-          height: AppSpacing.small,
-        ),
-
-        if (!connected)
-        Text(
-          AppStrings.homeConnectingInstruction,
-          textAlign: TextAlign.center,
-          style: AppTypography.style(
-            size: AppTypography.homeCardSubtitleSize,
-            weight: FontWeight.normal,
-            color: AppColors.homeCardText,
+          height: 64,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Text(
+                connected
+                    ? 'Go to the Practice tab to begin training.'
+                    : 'Keep the device nearby.',
+                textAlign: TextAlign.center,
+                style: subtitleStyle,
+              ),
+              if (!connected) ...<Widget>[
+                const SizedBox(height: 8),
+                const _ScanningLabel(),
+              ],
+            ],
           ),
         ),
-
-        SizedBox(
-          height: AppSpacing.item,
-        ),
-
-        Padding(
-          padding: EdgeInsets.all(
-            AppSpacing.homeBluetoothImagePadding,
-          ),
-          child: Image(
-            image: AssetImage(
-              connected
-                ? AppAssets.bluetoothConnected
-                : AppAssets.bluetoothUnconnected,
-            ),
-            width: AppSizes.homeBluetoothImageSize * 1.30,
-            height: AppSizes.homeBluetoothImageSize * 1.30,
-            fit: BoxFit.contain,
-          ),
-        ),
-
-        SizedBox(
-          height: AppSpacing.item,
-        ),
-
         if (connected) ...<Widget>[
-          Text(
-            AppStrings.homeConnected,
-            style: AppTypography.style(
-              size: AppTypography.homeCardTitleSize,
-              weight: FontWeight.bold,
-              color: AppColors.connected,
+          if (AppFeatures.enableManikinCalibration) ...<Widget>[
+            SizedBox(height: AppSpacing.item),
+            FlatActionButton(
+              label: AppStrings.homeManikinCalibration,
+              onPressed: onCalibrate,
             ),
-          ),
-
-          SizedBox(
-            height: AppSpacing.item,
-          ),
-
-          FlatActionButton(
-            label: AppStrings.homeManikinCalibration,
-            onPressed: onCalibrate,
-          ),
-
+          ],
           if (AppFeatures.enableDeviceSettings) ...<Widget>[
             SizedBox(
-              height: AppSpacing.flowActionStackGap,
+              height: AppFeatures.enableManikinCalibration
+                  ? AppSpacing.flowActionStackGap
+                  : AppSpacing.item,
             ),
-
             FlatActionButton(
               label: AppStrings.homeDeviceSettings,
               onPressed: onSettings,
             ),
           ],
-        ] else
-          const _ScanningLabel(),
+        ],
       ],
+    );
+  }
+}
+
+// Shared image dimensions keep both connection states visually consistent.
+class _ConnectionIllustration extends StatelessWidget {
+  const _ConnectionIllustration({required this.connected});
+
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 70,
+      child: Transform.scale(
+        scale: 1.15,
+        child: Image.asset(
+          connected
+              ? 'assets/images/connected_state.png'
+              : 'assets/images/disconnected_state.png',
+          fit: BoxFit.contain,
+        ),
+      ),
     );
   }
 }
@@ -552,62 +593,4 @@ Future<void> _openManikinCalibration(
   context.pushNamed(
     AppRoutes.manikinCalibration,
   );
-}
-
-// ---------------------------------------------------------------------------
-// Gradient button
-// ---------------------------------------------------------------------------
-
-class _GradientButton extends StatelessWidget {
-  const _GradientButton({
-    required this.label,
-    required this.onPressed,
-  });
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      constraints: BoxConstraints(
-        minHeight: AppSizes.homeButtonHeight,
-      ),
-      decoration: BoxDecoration(
-        gradient: AppGradients.brandVertical,
-        borderRadius: BorderRadius.circular(
-          AppSizes.homeButtonRadius,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(
-            AppSizes.homeButtonRadius,
-          ),
-          onTap: onPressed,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal:
-                  AppSpacing.homeButtonLabelInsetH,
-              vertical:
-                  AppSpacing.flowActionLabelInsetV,
-            ),
-            child: Center(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: AppTypography.style(
-                  size: AppTypography.homeCardTitleSize,
-                  weight: AppTypography.headingWeight,
-                  color: AppColors.homeWelcomeText,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

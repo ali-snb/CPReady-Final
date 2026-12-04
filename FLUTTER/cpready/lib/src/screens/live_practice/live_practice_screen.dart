@@ -23,6 +23,7 @@ import '../../core/app_scope.dart';
 import '../../core/audio/live_coaching_controller.dart';
 import '../../core/audio/metronome.dart';
 import '../../core/audio/voice_coach.dart';
+import '../../core/settings/voice_preferences.dart';
 import '../../core/ble/ble_controller.dart';
 import '../../core/feedback/metric_feedback.dart';
 import '../../core/history/history_revision.dart';
@@ -140,6 +141,8 @@ class _LivePracticeScreenState extends State<LivePracticeScreen> {
 
   /// Voice cues are on by default; the header toggle mutes them per session.
   bool _muted = false;
+  bool _voicePreferenceReady = false;
+  bool _voiceOverridden = false;
 
 
 
@@ -173,6 +176,7 @@ class _LivePracticeScreenState extends State<LivePracticeScreen> {
     _controller = controller;
     _repository = AppScope.history(context);
     _coach = AppScope.voice(context);
+    unawaited(_loadVoicePreference());
     _coach!.onCueStart = (cueCode) {
       if (mounted && !_ending && !_finished && !_muted) {
         _coachingController.markCuePlayed(cueCode);
@@ -672,7 +676,7 @@ class _LivePracticeScreenState extends State<LivePracticeScreen> {
     // Evaluate every realtime packet, even while audio is busy.
     // Only the app-side controller selects cues; never queue or interrupt.
     if (realtime) {
-      final bool canSpeak = !_muted &&
+      final bool canSpeak = _voicePreferenceReady && !_muted &&
           !_ending &&
           !_finished &&
           _coach != null &&
@@ -688,7 +692,20 @@ class _LivePracticeScreenState extends State<LivePracticeScreen> {
     }
   }
 
+  Future<void> _loadVoicePreference() async {
+    try {
+      final enabled = await VoicePreferences.loadFeedback();
+      if (!mounted || _voiceOverridden) return;
+      setState(() { _muted = !enabled; _voicePreferenceReady = true; });
+    } catch (error) {
+      debugPrint('Voice preference load failed: $error');
+      if (mounted && !_voiceOverridden) setState(() { _muted = true; _voicePreferenceReady = true; });
+    }
+  }
+
   void _toggleMute() {
+    _voiceOverridden = true;
+    _voicePreferenceReady = true;
     setState(() => _muted = !_muted);
     if (_muted) unawaited(_coach?.stop());
   }
@@ -1137,7 +1154,8 @@ class _LivePracticeScreenState extends State<LivePracticeScreen> {
                             ),
                           SizedBox(height: AppSpacing.liveTimerTopGap),
                           _TimerBlock(startedAt: _sessionStartAt),
-                          if (latest?.isBenchMode ?? false) ...<Widget>[
+                          if (AppFeatures.showBenchBadge &&
+                              (latest?.isBenchMode ?? false)) ...<Widget>[
                             SizedBox(height: AppSpacing.liveBenchBadgeTopGap),
                             const Center(child: BenchBadge()),
                           ],

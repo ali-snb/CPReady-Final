@@ -351,14 +351,14 @@ class _VisualIndicatorsContent extends StatelessWidget {
               'How well the chest returns to its normal position after each compression.',
           rows: [
             _IndicatorRowData(
-              value: '<90% / Partial',
+              value: 'Partial',
               label: 'Needs Improvement',
               explanation:
                   'Release pressure fully between compressions.',
               isGood: false,
             ),
             _IndicatorRowData(
-              value: '≥90% / Full',
+              value: 'Full',
               label: 'Meets Target',
               explanation: 'Avoid leaning on the chest.',
               isGood: true,

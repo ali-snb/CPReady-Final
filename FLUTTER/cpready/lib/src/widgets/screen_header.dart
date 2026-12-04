@@ -6,7 +6,7 @@
 /// `lib/src/config/`.
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import '../screens/settings/settings_screen.dart';
 
 import '../config/config.dart';
 
@@ -68,25 +68,14 @@ class ScreenHeader extends StatelessWidget {
                   ),
                 ],
               ),
-              if (AppFeatures.enableDeviceSettings) ...<Widget>[
-                SizedBox(width: AppSpacing.headerSettingsGap),
-                IconButton(
-                  onPressed: () =>
-                      context.pushNamed(AppRoutes.deviceSettings),
-                  tooltip: AppStrings.settingsTooltip,
-                  padding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                  constraints: BoxConstraints.tightFor(
-                    width: AppSizes.headerSettingsTapSize,
-                    height: AppSizes.headerSettingsTapSize,
-                  ),
-                  icon: Icon(
-                    Icons.settings_rounded,
-                    size: AppSizes.iconMedium,
-                    color: AppColors.headerSettingsIcon,
-                  ),
-                ),
-              ],
+              SizedBox(width: AppSpacing.headerSettingsGap),
+              IconButton(
+                tooltip: 'Settings',
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+                icon: Icon(Icons.settings_rounded, color: AppColors.headerSettingsIcon, size: AppSizes.iconMedium),
+                padding: EdgeInsets.zero,
+                constraints: BoxConstraints.tightFor(width: AppSizes.headerSettingsTapSize, height: AppSizes.headerSettingsTapSize),
+              ),
             ],
           ),
         ),

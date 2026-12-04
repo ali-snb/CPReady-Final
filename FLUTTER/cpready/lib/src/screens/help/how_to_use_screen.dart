@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../config/config.dart';
+import 'device_setup_screen.dart';
 
 // ============================================================
 // HOW TO USE CPREADY SCREEN
@@ -17,6 +18,7 @@ class HowToUseScreen extends StatefulWidget {
 class _HowToUseScreenState extends State<HowToUseScreen> {
   // The first section is expanded when the screen opens.
   int? _expandedSection = 0;
+  bool _showDeviceSetup = true;
 
   void _toggleSection(int index) {
     setState(() {
@@ -92,6 +94,25 @@ class _HowToUseScreenState extends State<HowToUseScreen> {
 
                 const SizedBox(height: 16),
 
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppColors.flowPanelBackground,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(child: _GuideTab(title: 'Device Setup', selected: _showDeviceSetup, onTap: () => setState(() => _showDeviceSetup = true))),
+                      const SizedBox(width: 4),
+                      Expanded(child: _GuideTab(title: 'App Guide', selected: !_showDeviceSetup, onTap: () => setState(() => _showDeviceSetup = false))),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                if (_showDeviceSetup) ...[
+                  const DeviceSetupContent(),
+                  const SizedBox(height: 24),
+                ] else ...[
                 // ==================================================
                 // INTRODUCTION
                 // ==================================================
@@ -328,6 +349,7 @@ class _HowToUseScreenState extends State<HowToUseScreen> {
                 // IMPORTANT REMINDER
                 // ==================================================
 
+                ],
                 const _ImportantReminder(),
               ],
             ),
@@ -787,3 +809,48 @@ class _ImportantReminder extends StatelessWidget {
     );
   }
 }
+class _GuideTab extends StatelessWidget {
+  const _GuideTab({
+    required this.title,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected
+          ? const Color(0xFFD5E4FA)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(9),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(9),
+        child: Container(
+          alignment: Alignment.center,
+          constraints: const BoxConstraints(minHeight: 46),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 6,
+            vertical: 12,
+          ),
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTypography.style(
+              size: 12,
+              weight: selected
+                  ? FontWeight.bold
+                  : FontWeight.w500,
+              color: AppColors.brandBlue,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
